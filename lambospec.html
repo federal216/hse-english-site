@@ -1962,23 +1962,25 @@
           <span id="paymentErrorMsg">Please check your details.</span>
         </div>
 
-        <!-- PAYMENT METHOD TABS: 100% AUTOMATED ONLY -->
-        <div class="grid grid-cols-2 gap-3 mb-5">
-          <button id="tabCardBtn" type="button" onclick="switchPaymentTab('card')" class="py-3 px-3 rounded-xl text-xs font-bold uppercase tracking-wider transition bg-orange-500/20 text-orange-400 border border-orange-500/40 flex items-center justify-center space-x-2 cursor-pointer shadow-sm">
-            <span>💳</span><span>Card / Apple &amp; GPay</span>
-          </button>
-          <button id="tabCryptoBtn" type="button" onclick="switchPaymentTab('crypto')" class="relative py-3 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition bg-emerald-950/60 text-emerald-300 border-2 border-emerald-500/60 hover:border-emerald-400 flex items-center justify-center space-x-2 cursor-pointer shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:scale-[1.02]">
+        <!-- Payment methods: recommended Crypto first, then Dodo, then Whop -->
+        <div class="grid grid-cols-3 gap-2 mb-5">
+          <button id="tabCryptoBtn" type="button" onclick="switchPaymentTab('crypto')" class="relative py-3 px-1 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wide transition bg-gradient-to-r from-emerald-500/30 to-teal-500/20 text-emerald-300 border-2 border-emerald-400 flex items-center justify-center space-x-1.5 cursor-pointer shadow-[0_0_25px_rgba(16,185,129,0.5)] scale-[1.02]">
             <span class="relative flex h-2 w-2">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
             </span>
-            <span>🪙 Crypto (No KYC)</span>
-            <span class="text-[9px] bg-emerald-400 text-black font-black px-1.5 py-0.5 rounded uppercase tracking-tight ml-1">VIP</span>
+            <span>🪙 Crypto · Recommended</span>
+          </button>
+          <button id="tabCardBtn" type="button" onclick="switchPaymentTab('card')" class="py-3 px-1 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wide transition bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-white flex items-center justify-center space-x-1.5 cursor-pointer shadow-sm">
+            <span>💳</span><span>Dodo · Apple Pay*</span>
+          </button>
+          <button id="tabWhopBtn" type="button" onclick="switchPaymentTab('whop')" class="py-3 px-1 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wide transition bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-white flex items-center justify-center space-x-1.5 cursor-pointer shadow-sm">
+            <span>⚡</span><span>Whop · Apple Pay*</span>
           </button>
         </div>
 
         <!-- TAB 1: CARD (DODO / WHOP ACTIVE) -->
-        <div id="tabCardContent" class="space-y-4">
+        <div id="tabCardContent" class="space-y-4 hidden">
           <!-- Live Validation Error Box for Card -->
           <div id="cardErrorBox" class="hidden p-3 rounded-xl bg-rose-950/80 border border-rose-500 text-rose-300 text-xs font-mono flex items-center space-x-2 shadow-lg">
             <span class="text-base">⚠️</span>
@@ -2002,7 +2004,7 @@
             <div>
               <h4 class="text-lg font-black text-white">Bank-Grade Card &amp; Mobile Checkout</h4>
               <p class="text-xs text-zinc-400 max-w-sm mx-auto mt-1 leading-relaxed">
-                Securely processed via <strong>Dodo Payments Merchant of Record</strong>. Pay with Apple Pay, Google Pay, or an international card.
+                Securely processed via <strong>Dodo Payments</strong>. Apple Pay appears when supported for your device and checkout; Google Pay and international cards are also available.
               </p>
             </div>
 
@@ -2025,7 +2027,7 @@
           <button id="submitDodoPayBtn" type="button" onclick="processPaymentAndDownload('dodo')"
                   class="w-full py-4 rounded-2xl badge-gradient text-black font-extrabold text-base tracking-wide uppercase hover:brightness-110 active:scale-[0.99] transition-all shadow-[0_0_35px_rgba(255,107,0,0.55)] flex items-center justify-center space-x-2 cursor-pointer border border-yellow-200/50">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-            <span>Pay $79.00 — Dodo Payments (Apple Pay / GPay / Card)</span>
+            <span>Continue with Dodo ($79.00) · Apple Pay if available</span>
           </button>
 
           <div class="text-center text-[11px] text-zinc-400 font-mono">
@@ -2033,8 +2035,24 @@
           </div>
         </div>
 
+        <!-- TAB 3: WHOP CHECKOUT -->
+        <div id="tabWhopContent" class="space-y-4 hidden">
+          <div class="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-zinc-300">One-time payment:</span>
+              <span class="text-xl font-black text-white font-mono">$79.00 USD</span>
+            </div>
+            <p class="text-xs text-zinc-400 leading-relaxed">
+              The LamboSpec Whop listing is not published yet. Once available, Whop-hosted checkout can show Apple Pay on compatible Apple devices and browsers.
+            </p>
+          </div>
+          <button type="button" disabled class="w-full py-4 rounded-xl bg-zinc-800 text-zinc-500 font-black text-sm tracking-wide uppercase cursor-not-allowed">
+            Whop checkout is being set up
+          </button>
+        </div>
+
         <!-- TAB 2: CRYPTO (USDT / USDC) -->
-        <div id="tabCryptoContent" class="hidden space-y-4">
+        <div id="tabCryptoContent" class="space-y-4">
           <!-- GLOWING VIP CRYPTO INCENTIVE BANNER -->
           <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-950 via-zinc-950 to-teal-950 border-2 border-emerald-400/80 shadow-[0_0_35px_rgba(16,185,129,0.35)] text-center space-y-1 relative overflow-hidden">
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono text-[11px] font-black uppercase tracking-wider">
@@ -2499,6 +2517,7 @@
       const saved = getLamboCustomerEmail();
       if (emailEl && saved && !emailEl.value) emailEl.value = saved;
       clearCardErrors();
+      switchPaymentTab('crypto');
     }
 
     function closeCheckoutModal() {
@@ -2513,25 +2532,26 @@
     function switchPaymentTab(tab) {
       const cardBtn = document.getElementById('tabCardBtn');
       const cryptoBtn = document.getElementById('tabCryptoBtn');
+      const whopBtn = document.getElementById('tabWhopBtn');
       const cardContent = document.getElementById('tabCardContent');
       const cryptoContent = document.getElementById('tabCryptoContent');
+      const whopContent = document.getElementById('tabWhopContent');
 
-      const cardActive = 'py-3 px-3 rounded-xl text-xs font-bold uppercase tracking-wider transition bg-orange-500/20 text-orange-400 border border-orange-500/40 flex items-center justify-center space-x-2 cursor-pointer shadow-sm';
-      const cardInactive = 'py-3 px-3 rounded-xl text-xs font-bold uppercase tracking-wider transition bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-white flex items-center justify-center space-x-2 cursor-pointer shadow-sm';
+      const cryptoActive = 'relative py-3 px-1 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wide transition bg-gradient-to-r from-emerald-500/30 to-teal-500/20 text-emerald-300 border-2 border-emerald-400 flex items-center justify-center space-x-1.5 cursor-pointer shadow-[0_0_25px_rgba(16,185,129,0.5)] scale-[1.02]';
+      const cryptoInactive = 'relative py-3 px-1 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wide transition bg-emerald-950/40 text-emerald-300 border border-emerald-500/50 hover:border-emerald-300 flex items-center justify-center space-x-1.5 cursor-pointer shadow-[0_0_15px_rgba(16,185,129,0.2)]';
+      const otherActive = 'py-3 px-1 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wide transition bg-orange-500/20 text-orange-300 border border-orange-500/40 flex items-center justify-center space-x-1.5 cursor-pointer shadow-sm';
+      const otherInactive = 'py-3 px-1 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wide transition bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-white flex items-center justify-center space-x-1.5 cursor-pointer shadow-sm';
+      const selected = ['crypto', 'card', 'whop'].includes(tab) ? tab : 'crypto';
 
-      const cryptoActive = 'relative py-3 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition bg-gradient-to-r from-emerald-500/30 to-teal-500/20 text-emerald-300 border-2 border-emerald-400 flex items-center justify-center space-x-2 cursor-pointer shadow-[0_0_25px_rgba(16,185,129,0.5)] scale-[1.02]';
-      const cryptoInactive = 'relative py-3 px-3 rounded-xl text-xs font-bold uppercase tracking-wider transition bg-emerald-950/40 text-emerald-300 border border-emerald-500/50 hover:border-emerald-300 flex items-center justify-center space-x-2 cursor-pointer shadow-[0_0_15px_rgba(16,185,129,0.2)]';
+      if (cardBtn) cardBtn.className = selected === 'card' ? otherActive : otherInactive;
+      if (cryptoBtn) cryptoBtn.className = selected === 'crypto' ? cryptoActive : cryptoInactive;
+      if (whopBtn) whopBtn.className = selected === 'whop' ? otherActive : otherInactive;
 
-      if (cardBtn) cardBtn.className = (tab === 'card') ? cardActive : cardInactive;
-      if (cryptoBtn) cryptoBtn.className = (tab === 'crypto') ? cryptoActive : cryptoInactive;
+      if (cardContent) cardContent.classList.toggle('hidden', selected !== 'card');
+      if (cryptoContent) cryptoContent.classList.toggle('hidden', selected !== 'crypto');
+      if (whopContent) whopContent.classList.toggle('hidden', selected !== 'whop');
 
-      if (cardContent) cardContent.classList.add('hidden');
-      if (cryptoContent) cryptoContent.classList.add('hidden');
-
-      if (tab === 'card' && cardContent) cardContent.classList.remove('hidden');
-      if (tab === 'crypto' && cryptoContent) cryptoContent.classList.remove('hidden');
-
-      if (tab === 'crypto') {
+      if (selected === 'crypto') {
         try {
           if (typeof startCryptoMonitor === 'function') {
             startCryptoMonitor((typeof cryptoActiveCoin !== 'undefined' && cryptoActiveCoin) ? cryptoActiveCoin : 'usdt');

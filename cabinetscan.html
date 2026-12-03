@@ -1556,7 +1556,7 @@ Respond ONLY with this raw JSON structure (no markdown fences):
       const saved = getCabinetCustomerEmail();
       if (emailEl && saved && !emailEl.value) emailEl.value = saved;
       clearCabCheckoutError();
-      if (initialTab) switchCabinetCheckoutTab(initialTab);
+      switchCabinetCheckoutTab(initialTab || 'crypto');
     }
 
     function closeCheckoutModal() {
@@ -1572,14 +1572,14 @@ Respond ONLY with this raw JSON structure (no markdown fences):
       const whopBtn = document.getElementById('modalTabWhopBtn');
       const cryptoBtn = document.getElementById('modalTabCryptoBtn');
 
-      const cardActive = "flex-1 py-2.5 rounded-lg text-xs font-bold font-mono transition bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center justify-center gap-1.5 cursor-pointer";
-      const cardInactive = "flex-1 py-2.5 rounded-lg text-xs font-bold font-mono transition bg-zinc-900 text-zinc-400 hover:text-white border border-transparent flex items-center justify-center gap-1.5 cursor-pointer";
+      const cardActive = "py-2.5 px-1 rounded-lg text-[10px] sm:text-xs font-bold font-mono transition bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center justify-center gap-1.5 cursor-pointer";
+      const cardInactive = "py-2.5 px-1 rounded-lg text-[10px] sm:text-xs font-bold font-mono transition bg-zinc-900 text-zinc-400 hover:text-white border border-transparent flex items-center justify-center gap-1.5 cursor-pointer";
 
-      const whopActive = "flex-1 py-2.5 rounded-lg text-xs font-bold font-mono transition bg-orange-500/20 text-orange-300 border border-orange-500/40 flex items-center justify-center gap-1.5 cursor-pointer";
-      const whopInactive = "flex-1 py-2.5 rounded-lg text-xs font-bold font-mono transition bg-zinc-900 text-zinc-400 hover:text-white border border-transparent flex items-center justify-center gap-1.5 cursor-pointer";
+      const whopActive = "py-2.5 px-1 rounded-lg text-[10px] sm:text-xs font-bold font-mono transition bg-orange-500/20 text-orange-300 border border-orange-500/40 flex items-center justify-center gap-1.5 cursor-pointer";
+      const whopInactive = "py-2.5 px-1 rounded-lg text-[10px] sm:text-xs font-bold font-mono transition bg-zinc-900 text-zinc-400 hover:text-white border border-transparent flex items-center justify-center gap-1.5 cursor-pointer";
 
-      const cryptoActive = "relative flex-1 py-2.5 rounded-lg text-xs font-black font-mono uppercase tracking-wider transition bg-gradient-to-r from-emerald-500/30 to-teal-500/20 text-emerald-300 border-2 border-emerald-400 flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_25px_rgba(16,185,129,0.5)] scale-[1.02]";
-      const cryptoInactive = "relative flex-1 py-2.5 rounded-lg text-xs font-bold font-mono uppercase tracking-wider transition bg-emerald-950/40 text-emerald-300 border border-emerald-500/50 hover:border-emerald-300 flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(16,185,129,0.2)]";
+      const cryptoActive = "relative py-2.5 px-1 rounded-lg text-[10px] sm:text-xs font-black font-mono uppercase tracking-wide transition bg-gradient-to-r from-emerald-500/30 to-teal-500/20 text-emerald-300 border-2 border-emerald-400 flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_25px_rgba(16,185,129,0.5)] scale-[1.02]";
+      const cryptoInactive = "relative py-2.5 px-1 rounded-lg text-[10px] sm:text-xs font-bold font-mono uppercase tracking-wide transition bg-emerald-950/40 text-emerald-300 border border-emerald-500/50 hover:border-emerald-300 flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(16,185,129,0.2)]";
 
       if (tab === 'dodo') {
         if (dodoView) dodoView.classList.remove('hidden');
@@ -2337,26 +2337,25 @@ Respond ONLY with this raw JSON structure (no markdown fences):
         </div>
       </div>
 
-      <!-- Tab Switcher (Dodo vs Whop vs Crypto) -->
-      <div class="flex gap-2 bg-black/40 p-1 rounded-xl border border-white/5">
-        <button id="modalTabDodoBtn" onclick="switchCabinetCheckoutTab('dodo')" class="flex-1 py-2.5 rounded-lg text-xs font-bold font-mono transition bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center justify-center gap-1.5 cursor-pointer">
-          <span>💳</span><span>Card / Apple Pay</span>
-        </button>
-        <button id="modalTabWhopBtn" onclick="switchCabinetCheckoutTab('whop')" class="flex-1 py-2.5 rounded-lg text-xs font-bold font-mono transition bg-zinc-900 text-zinc-400 hover:text-white border border-transparent flex items-center justify-center gap-1.5 cursor-pointer">
-          <span>⚡</span><span>Whop</span>
-        </button>
-        <button id="modalTabCryptoBtn" onclick="switchCabinetCheckoutTab('crypto')" class="relative flex-1 py-2.5 rounded-lg text-xs font-black font-mono uppercase tracking-wider transition bg-emerald-950/70 text-emerald-300 border-2 border-emerald-500/60 hover:border-emerald-400 flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_20px_rgba(16,185,129,0.35)] hover:scale-[1.02]">
+      <!-- Payment methods: recommended Crypto first, then Dodo, then Whop -->
+      <div class="grid grid-cols-3 gap-2 bg-black/40 p-1 rounded-xl border border-white/5">
+        <button id="modalTabCryptoBtn" onclick="switchCabinetCheckoutTab('crypto')" class="relative py-2.5 px-1 rounded-lg text-[10px] sm:text-xs font-black font-mono uppercase tracking-wide transition bg-gradient-to-r from-emerald-500/30 to-teal-500/20 text-emerald-300 border-2 border-emerald-400 flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_25px_rgba(16,185,129,0.5)] scale-[1.02]">
           <span class="relative flex h-2 w-2">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
           </span>
-          <span>🪙 Crypto</span>
-          <span class="text-[9px] bg-emerald-400 text-black font-black px-1.5 py-0.5 rounded uppercase tracking-tight">VIP</span>
+          <span>🪙 Crypto · Recommended</span>
+        </button>
+        <button id="modalTabDodoBtn" onclick="switchCabinetCheckoutTab('dodo')" class="py-2.5 px-1 rounded-lg text-[10px] sm:text-xs font-bold font-mono transition bg-zinc-900 text-zinc-400 hover:text-white border border-transparent flex items-center justify-center gap-1 cursor-pointer">
+          <span>💳</span><span>Dodo · Apple Pay*</span>
+        </button>
+        <button id="modalTabWhopBtn" onclick="switchCabinetCheckoutTab('whop')" class="py-2.5 px-1 rounded-lg text-[10px] sm:text-xs font-bold font-mono transition bg-zinc-900 text-zinc-400 hover:text-white border border-transparent flex items-center justify-center gap-1 cursor-pointer">
+          <span>⚡</span><span>Whop · Apple Pay*</span>
         </button>
       </div>
 
       <!-- TAB 1: DODO PAYMENTS -->
-      <div id="modalTabDodoView" class="space-y-4">
+      <div id="modalTabDodoView" class="space-y-4 hidden">
         <!-- SHINY CRYPTO VIP TEASER BANNER INSIDE CARD TAB -->
         <div onclick="switchCabinetCheckoutTab('crypto')" class="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-950/80 via-zinc-950 to-teal-950/80 border-2 border-emerald-500/40 hover:border-emerald-400 text-center cursor-pointer transition-all shadow-[0_0_25px_rgba(16,185,129,0.25)] hover:scale-[1.01] group">
           <div class="flex items-center justify-center gap-2 text-xs font-mono font-black text-emerald-300 uppercase tracking-wide">
@@ -2373,7 +2372,7 @@ Respond ONLY with this raw JSON structure (no markdown fences):
             <span class="text-xl font-black text-white font-mono">$99.00 USD</span>
           </div>
           <p class="text-xs text-zinc-400 leading-relaxed">
-            Securely processed via <strong>Dodo Payments (Merchant of Record)</strong>. Supports Apple Pay, Google Pay, and international credit/debit cards with 256-bit encryption.
+            Securely processed via <strong>Dodo Payments</strong>. Apple Pay appears when supported for your device and checkout; Google Pay and international cards are also available.
           </p>
           <div class="flex items-center gap-2 text-[11px] font-mono text-emerald-400">
             <span>✓</span><span>Instant Digital Unlock · No Recurring Fees</span>
@@ -2381,7 +2380,7 @@ Respond ONLY with this raw JSON structure (no markdown fences):
         </div>
 
         <button id="dodoPayBtn" onclick="startDodoCheckout()" class="w-full py-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-sm tracking-wide uppercase hover:scale-[1.01] flex items-center justify-center gap-2 transition shadow-xl shadow-emerald-500/20 cursor-pointer">
-          <span>Proceed with Dodo Payments ($99.00) &rarr;</span>
+          <span>Continue with Dodo ($99.00) · Apple Pay if available &rarr;</span>
         </button>
       </div>
 
@@ -2403,17 +2402,17 @@ Respond ONLY with this raw JSON structure (no markdown fences):
             <span class="text-xl font-black text-white font-mono">$99.00 USD</span>
           </div>
           <p class="text-xs text-zinc-400 leading-relaxed">
-            Securely processed via <strong>Whop Merchant of Record</strong>. Supports global cards and digital wallets.
+            Securely processed via <strong>Whop</strong>. Apple Pay is shown when your Apple device and browser are supported; other payment methods depend on checkout availability.
           </p>
         </div>
 
         <button type="button" onclick="startWhopCheckout()" class="w-full py-4 rounded-xl bg-orange-500 hover:bg-orange-400 text-black font-black text-sm tracking-wide uppercase hover:scale-[1.01] flex items-center justify-center gap-2 transition shadow-xl shadow-orange-500/20 cursor-pointer">
-          <span>Open Whop Checkout ($99.00) &rarr;</span>
+          <span>Continue to Whop checkout ($99.00) · Apple Pay if available &rarr;</span>
         </button>
       </div>
 
       <!-- TAB 3: CRYPTO CHECKOUT -->
-      <div id="modalTabCryptoView" class="space-y-4 hidden">
+      <div id="modalTabCryptoView" class="space-y-4">
         <!-- GLOWING VIP CRYPTO INCENTIVE BANNER -->
         <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-950 via-zinc-950 to-teal-950 border-2 border-emerald-400/80 shadow-[0_0_35px_rgba(16,185,129,0.35)] text-center space-y-1 relative overflow-hidden">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono text-[11px] font-black uppercase tracking-wider">
@@ -2642,6 +2641,9 @@ Respond ONLY with this raw JSON structure (no markdown fences):
       } catch (err) {
         showStatus('⚠️ Blockchain check error: ' + err.message, 'text-rose-400');
       }
+    }
+    if (new URLSearchParams(window.location.search).get('checkout') === '1') {
+      openCheckoutModal('crypto');
     }
   </script>
 </body>
