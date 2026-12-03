@@ -1649,7 +1649,7 @@ Respond ONLY with this raw JSON structure (no markdown fences):
       const email = requireCabinetEmailFromModal();
       if (!email) return;
       saveCabinetPendingOrder({ paymentMethod: 'whop' });
-      const whopUrl = `https://whop.com/checkout/plan_ikEY1bP1Pk7di?email=${encodeURIComponent(email)}`;
+      const whopUrl = 'https://whop.com/hseapp/cabinetscan-ai-master-dossier/';
       window.open(whopUrl, '_blank') || (window.location.href = whopUrl);
     }
 
