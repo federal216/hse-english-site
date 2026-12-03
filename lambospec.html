@@ -2335,7 +2335,7 @@
 
       if (!isWhopReturn && !isDodoReturn) return;
 
-      if (!isWhopReturn) {
+      if (isWhopReturn || isDodoReturn) {
         if (!paymentId && !sessionId) return;
         try {
           const vRes = await fetch(getLamboApiUrl('/api/verify-payment'), {
@@ -2343,7 +2343,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               productKey: 'lambospec',
-              paymentMethod: 'dodo',
+              paymentMethod: isWhopReturn ? 'whop' : 'dodo',
               paymentId,
               sessionId
             })

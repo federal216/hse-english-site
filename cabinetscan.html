@@ -1416,10 +1416,6 @@ Respond ONLY with this raw JSON structure (no markdown fences):
         localStorage.removeItem('CABINETSCAN_PAID_CONFIRMED');
         return false;
       }
-      if (urlParams.get('whop_paid') === 'true') {
-        localStorage.setItem('CABINETSCAN_PAID_CONFIRMED', 'true');
-        return true;
-      }
       return localStorage.getItem('CABINETSCAN_PAID_CONFIRMED') === 'true';
     }
 
@@ -1888,16 +1884,17 @@ Respond ONLY with this raw JSON structure (no markdown fences):
       let pending = {};
       try { pending = JSON.parse(localStorage.getItem(CABINET_PENDING_ORDER_KEY) || '{}'); } catch {}
       const sessionId = urlParams.get('session_id') || pending.sessionId || '';
-      const isDodoReturn = Boolean(urlParams.get('dodo_paid') === 'true' || urlParams.get('status') === 'success' || paymentId);
+      const isWhopReturn = urlParams.get('whop_paid') === 'true' || pending.paymentMethod === 'whop';
+      const isDodoReturn = Boolean(urlParams.get('dodo_paid') === 'true' || urlParams.get('status') === 'success' || (paymentId && !isWhopReturn));
 
-      if (isDodoReturn && (paymentId || sessionId)) {
+      if ((isDodoReturn || isWhopReturn) && (paymentId || sessionId)) {
         try {
           const vRes = await fetch(getCabinetApiUrl('/api/verify-payment'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               productKey: 'cabinetscan',
-              paymentMethod: 'dodo',
+              paymentMethod: isWhopReturn ? 'whop' : 'dodo',
               paymentId,
               sessionId
             })
@@ -1957,14 +1954,17 @@ Respond ONLY with this raw JSON structure (no markdown fences):
         }
 
         const urlParams = new URLSearchParams(window.location.search);
-        const isRedirectReturn = urlParams.get('dodo_paid') === 'true' || urlParams.get('whop_paid') === 'true' || urlParams.get('status') === 'success' || Boolean(urlParams.get('payment_id'));
+        const pendingOrder = (() => { try { return JSON.parse(localStorage.getItem(CABINET_PENDING_ORDER_KEY) || '{}'); } catch { return {}; } })();
+        const hasCheckoutReference = Boolean(urlParams.get('payment_id') || urlParams.get('paymentId') || urlParams.get('session_id'));
+        const isWhopReturn = urlParams.get('whop_paid') === 'true' || (pendingOrder.paymentMethod === 'whop' && hasCheckoutReference);
+        const isRedirectReturn = urlParams.get('dodo_paid') === 'true' || urlParams.get('status') === 'success' || Boolean(urlParams.get('payment_id') || urlParams.get('paymentId')) || (isWhopReturn && Boolean(urlParams.get('session_id')));
         if (isRedirectReturn && !sessionStorage.getItem('CABINETSCAN_RETURN_DELIVERED')) {
           sessionStorage.setItem('CABINETSCAN_RETURN_DELIVERED', 'true');
           let pending = {};
           try { pending = JSON.parse(localStorage.getItem(CABINET_PENDING_ORDER_KEY) || '{}'); } catch {}
           const paymentId = urlParams.get('payment_id') || urlParams.get('paymentId') || '';
           const sessionId = urlParams.get('session_id') || pending.sessionId || '';
-          const method = urlParams.get('whop_paid') === 'true' ? 'whop' : (pending.paymentMethod || 'dodo');
+          const method = isWhopReturn ? 'whop' : (pending.paymentMethod || 'dodo');
           if (paymentId || sessionId) {
             deliverCabinetPdfByEmail({
               paymentMethod: method,
